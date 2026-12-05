@@ -1,0 +1,165 @@
+{
+  "name": "Desafio 02 - 3 Consulta de protocolo",
+  "nodes": [
+    {
+      "id": "a607b8f9-ac10-40a5-ad48-041522419c7b",
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "protocolo",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "5473767b-6471-4ad8-87a0-a86675e25d95",
+      "name": "Normalizar protocolo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Padroniza o protocolo digitado: tira espaços e põe em maiúsculas.\n// Ex.: ' sema-20261205-00001 ' -> 'SEMA-20261205-00001'\nconst bruto = String($json.protocolo ?? '');\nconst protocolo = bruto.trim().toUpperCase().replace(/\\s+/g, '');\nconst formato_valido = /^SEMA-\\d{8}-\\d{5}$/.test(protocolo);\nreturn [{ json: { protocolo, formato_valido } }];"
+      }
+    },
+    {
+      "id": "e4085eb2-a881-45db-a915-e42778d16c81",
+      "name": "Buscar em demandas",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        0
+      ],
+      "alwaysOutputData": true,
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "protocolo",
+              "condition": "eq",
+              "keyValue": "={{ $('Normalizar protocolo').first().json.protocolo }}"
+            }
+          ]
+        },
+        "limit": 1
+      }
+    },
+    {
+      "id": "9fb414e0-8fc2-4837-ad7f-807f35651b3e",
+      "name": "Buscar em escalonamentos",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        0
+      ],
+      "alwaysOutputData": true,
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "protocolo",
+              "condition": "eq",
+              "keyValue": "={{ $('Normalizar protocolo').first().json.protocolo }}"
+            }
+          ]
+        },
+        "limit": 1
+      }
+    },
+    {
+      "id": "c690b622-018d-485e-aefc-8f6baf75e5f4",
+      "name": "Montar resposta (sem dados pessoais)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Monta a resposta da consulta SÓ com campos permitidos.\n// Lista branca: nada de nome, e-mail, telefone, texto, resumo ou resposta da demanda.\nconst { protocolo, formato_valido } = $('Normalizar protocolo').first().json;\n\n// Data table devolve um item vazio quando não acha nada (alwaysOutputData).\nconst achou = (item) => item && item.json && item.json.protocolo === protocolo;\nconst d = $('Buscar em demandas').all().map(i => i).find(achou)?.json;\nconst e = $('Buscar em escalonamentos').all().find(achou)?.json;\n\nif (!protocolo || !formato_valido || (!d && !e)) {\n  return [{ json: {\n    encontrado: false,\n    protocolo,\n    mensagem: !protocolo\n      ? 'Nenhum protocolo informado. O formato é SEMA-AAAAMMDD-NNNNN.'\n      : !formato_valido\n        ? `O protocolo \"${protocolo}\" não está no formato SEMA-AAAAMMDD-NNNNN. Confira o número recebido.`\n        : `Protocolo ${protocolo} não encontrado. Confira se o número foi digitado corretamente.`\n  } }];\n}\n\nreturn [{ json: {\n  encontrado: true,\n  protocolo,\n  situacao: d?.situacao ?? e?.situacao,\n  setor: d?.setor || (e ? 'Atendimento humano da Central' : null),\n  prazo: d?.prazo ?? e?.prazo,\n  recebido_em: d?.recebido_em ?? null,\n  registrado_em: d?.registrado_em ?? e?.registrado_em,\n  atendimento_humano: e ? { situacao: e.situacao, prazo: e.prazo, registrado_em: e.registrado_em } : null\n} }];"
+      }
+    }
+  ],
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Normalizar protocolo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar protocolo": {
+      "main": [
+        [
+          {
+            "node": "Buscar em demandas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar em demandas": {
+      "main": [
+        [
+          {
+            "node": "Buscar em escalonamentos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar em escalonamentos": {
+      "main": [
+        [
+          {
+            "node": "Montar resposta (sem dados pessoais)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "timezone": "America/Cuiaba",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {}
+}

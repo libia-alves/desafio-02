@@ -1,0 +1,260 @@
+{
+  "name": "Desafio 02 - 4 Ingestão da base",
+  "nodes": [
+    {
+      "id": "16ba65b5-74e2-4ec9-8bac-791f8e354331",
+      "name": "Executar manualmente",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "963f0d23-a1ac-41c2-b667-5df79b6188e3",
+      "name": "Ao iniciar o n8n",
+      "type": "n8n-nodes-base.n8nTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {
+        "events": [
+          "init"
+        ]
+      }
+    },
+    {
+      "id": "0f3ea394-c4d6-4bc3-9637-a32cbea0747a",
+      "name": "Webhook recarregar base",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        400
+      ],
+      "webhookId": "f2f8f509-210d-4b96-8d49-aec9304fa044",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "desafio02-ingestao",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Chave da Central (X-Chave-Central)"
+        }
+      }
+    },
+    {
+      "id": "7ac49db5-b75f-481d-8931-f1ec3b599946",
+      "name": "Ler documentos",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        260,
+        200
+      ],
+      "parameters": {
+        "operation": "read",
+        "fileSelector": "/home/node/.n8n-files/desafio02/documentos/*.md",
+        "options": {}
+      }
+    },
+    {
+      "id": "20852f52-7475-4859-be98-c56a608b3b63",
+      "name": "Dividir em seções",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        200
+      ],
+      "parameters": {
+        "jsCode": "// Divide cada documento .md em SEÇÕES (títulos '## ').\n// Cada seção vira um trecho que começa pelo título do documento, para a busca\n// não partir uma lista ao meio e o trecho continuar fazendo sentido sozinho.\nconst saida = [];\nfor (const [i, item] of $input.all().entries()) {\n  const arquivo = item.binary.data.fileName;\n  const texto = (await this.helpers.getBinaryDataBuffer(i, 'data')).toString('utf8');\n  const titulo = (texto.match(/^#\\s+(.+)$/m) || [])[1]?.trim() || arquivo;\n  for (const parte of texto.split(/^(?=##\\s)/m)) {\n    const corpo = parte.trim();\n    if (!corpo) continue;\n    const secao = (corpo.match(/^##\\s+(.+)$/m) || [])[1]?.trim() || 'Apresentação';\n    const conteudo = corpo.startsWith('## ') ? `# ${titulo}\\n\\n${corpo}` : corpo;\n    saida.push({ json: { arquivo, secao, texto: conteudo } });\n  }\n}\nreturn saida;"
+      }
+    },
+    {
+      "id": "ec1c9210-2176-4d91-8568-9b96e9bef159",
+      "name": "Simple Vector Store",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.3,
+      "position": [
+        720,
+        200
+      ],
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "id",
+          "value": "base_sema"
+        },
+        "clearStore": true
+      }
+    },
+    {
+      "id": "bcead3cc-f369-46cb-b8d8-00ba804abb88",
+      "name": "Default Data Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        840,
+        420
+      ],
+      "parameters": {
+        "dataType": "json",
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.texto }}",
+        "textSplittingMode": "simple",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "arquivo",
+                "value": "={{ $json.arquivo }}"
+              },
+              {
+                "name": "secao",
+                "value": "={{ $json.secao }}"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "af4b3057-c54a-4cdb-a09c-2edf5cb2ae61",
+      "name": "Embeddings OpenAI",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        420
+      ],
+      "parameters": {
+        "model": "text-embedding-3-small",
+        "options": {}
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAI (curso)"
+        }
+      }
+    },
+    {
+      "id": "ce09873c-0276-4c9e-bf0f-e80b59a8ed3c",
+      "name": "Resumo da carga",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1080,
+        200
+      ],
+      "parameters": {
+        "jsCode": "// Resumo da carga, devolvido ao chamador do webhook e visível na execução.\nreturn [{ json: {\n  situacao: 'BASE CARREGADA',\n  memoria: 'base_sema',\n  documentos: new Set($('Dividir em seções').all().map(i => i.json.arquivo)).size,\n  secoes: $('Dividir em seções').all().length,\n  itens_inseridos: $input.all().length,\n  carregado_em: $now.toISO()\n} }];"
+      }
+    }
+  ],
+  "connections": {
+    "Executar manualmente": {
+      "main": [
+        [
+          {
+            "node": "Ler documentos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ao iniciar o n8n": {
+      "main": [
+        [
+          {
+            "node": "Ler documentos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook recarregar base": {
+      "main": [
+        [
+          {
+            "node": "Ler documentos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler documentos": {
+      "main": [
+        [
+          {
+            "node": "Dividir em seções",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Vector Store": {
+      "main": [
+        [
+          {
+            "node": "Resumo da carga",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dividir em seções": {
+      "main": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "timezone": "America/Cuiaba",
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

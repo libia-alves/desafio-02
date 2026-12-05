@@ -1,0 +1,383 @@
+{
+  "name": "Desafio 02 - 6 Relatório diário",
+  "nodes": [
+    {
+      "id": "1cebfc36-b3d4-49f1-ae71-ca91022bdf26",
+      "name": "Todo dia às 18h",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 18
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "d080e88c-9fa5-4c96-a6d2-c36a205af822",
+      "name": "Executar manualmente",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "31b3bbe5-df59-4634-8905-0e895bb2206d",
+      "name": "Webhook gerar relatório",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        400
+      ],
+      "webhookId": "ecf57f9a-a6ee-44ac-b8ee-5424c7bf2c94",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "desafio02-relatorio",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Chave da Central (X-Chave-Central)"
+        }
+      }
+    },
+    {
+      "id": "3ec34e1b-0ea3-43bc-86c9-d7cd8e06338a",
+      "name": "Buscar demandas",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        240,
+        200
+      ],
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": []
+        },
+        "returnAll": true
+      }
+    },
+    {
+      "id": "47f2fd60-b6c0-4821-91ac-77f097da00e4",
+      "name": "Buscar escalonamentos",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        460,
+        200
+      ],
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": []
+        },
+        "returnAll": true
+      }
+    },
+    {
+      "id": "16f06309-dae2-4a4e-ab36-544e28ee686a",
+      "name": "Buscar falhas",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        680,
+        200
+      ],
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": []
+        },
+        "returnAll": true
+      }
+    },
+    {
+      "id": "99e85e69-4151-4fd6-9811-c0a555ff6354",
+      "name": "Calcular indicadores",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        900,
+        200
+      ],
+      "parameters": {
+        "jsCode": "// Calcula TODOS os indicadores das últimas 24 h. O modelo não faz nenhuma conta.\nconst agora = DateTime.now().setZone('America/Cuiaba');\nconst inicio = agora.minus({ hours: 24 });\nconst data = (s) => {\n  if (!s) return null;\n  let t = DateTime.fromISO(String(s));\n  if (!t.isValid) t = DateTime.fromJSDate(new Date(s));\n  return t.isValid ? t : null;\n};\nconst no24h = (s) => { const t = data(s); return !!t && t >= inicio && t <= agora.plus({ minutes: 1 }); };\n// Data table devolve um item vazio quando não há linhas; linhas sem protocolo são ignoradas.\nconst linhas = (no) => $(no).all().map(i => i.json).filter(j => j && Object.keys(j).length > 0);\n\nconst demandas = linhas('Buscar demandas').filter(d => d.protocolo && no24h(d.registrado_em || d.createdAt));\nconst fila = linhas('Buscar escalonamentos').filter(e => e.protocolo && no24h(e.registrado_em || e.createdAt));\nconst falhas = linhas('Buscar falhas').filter(f => no24h(f.horario || f.createdAt));\n\nconst contar = (lista, campo) => {\n  const c = {};\n  for (const x of lista) { const k = x[campo] || '(vazio)'; c[k] = (c[k] || 0) + 1; }\n  return Object.fromEntries(Object.entries(c).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])));\n};\nconst num = (v) => Number(v) || 0;\nconst tokens_entrada = demandas.reduce((s, d) => s + num(d.tokens_entrada), 0);\nconst tokens_saida = demandas.reduce((s, d) => s + num(d.tokens_saida), 0);\nconst total_tokens = tokens_entrada + tokens_saida;\n\nconst escalonados = demandas.filter(d => d.escalonado === true || d.escalonado === 1 || d.escalonado === 'true');\nconst retidas = demandas.filter(d => d.revisao === 'RETIDA');\n\nreturn [{ json: {\n  periodo: { inicio: inicio.toFormat('dd/MM/yyyy HH:mm'), fim: agora.toFormat('dd/MM/yyyy HH:mm'), fuso: 'America/Cuiaba' },\n  data_relatorio: agora.toFormat('yyyy-MM-dd'),\n  total_demandas: demandas.length,\n  por_categoria: contar(demandas, 'categoria'),\n  por_prioridade: contar(demandas, 'prioridade'),\n  por_situacao: contar(demandas, 'situacao'),\n  por_canal: contar(demandas, 'canal'),\n  escalonados: escalonados.map(d => ({ protocolo: d.protocolo, categoria: d.categoria, prioridade: d.prioridade,\n    regra: d.regra_escalonamento, motivo: d.motivo_escalonamento })),\n  escalonados_por_regra: contar(escalonados, 'regra_escalonamento'),\n  atendimento_pedido_no_assistente: fila.filter(e => e.origem === 'ASSISTENTE')\n    .map(e => ({ protocolo: e.protocolo, prioridade: e.prioridade, motivo: e.motivo })),\n  fila_aguardando: fila.filter(e => e.situacao === 'AGUARDANDO ATENDIMENTO').length,\n  retidas: retidas.map(d => ({ protocolo: d.protocolo, categoria: d.categoria,\n    problemas: String(d.resposta_retida || '').split('Problemas:')[1]?.trim() || '(sem detalhe)' })),\n  falhas: falhas.map(f => ({ workflow: f.workflow, no: f.no, mensagem: String(f.mensagem || '').slice(0, 160), horario: f.horario })),\n  tokens: { entrada: tokens_entrada, saida: tokens_saida, total: total_tokens,\n    media_por_demanda: demandas.length ? Math.round(total_tokens / demandas.length) : 0 }\n} }];"
+      }
+    },
+    {
+      "id": "b2596daf-2496-4cbf-a939-db887d98cc98",
+      "name": "Escrever síntese",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        1120,
+        200
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAI (curso)"
+        }
+      },
+      "parameters": {
+        "resource": "text",
+        "operation": "response",
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-5.6-luna",
+          "mode": "id"
+        },
+        "responses": {
+          "values": [
+            {
+              "type": "text",
+              "role": "system",
+              "content": "Você escreve a síntese do relatório diário interno da Central de Atendimento da SEMA-MT, para a equipe gestora.\nReceberá os indicadores das últimas 24 horas em JSON, já calculados.\nEscreva UM parágrafo, de 3 a 5 frases, em português formal e claro, sem markdown e sem título.\nRegras:\n- NÃO escreva nenhum número, quantidade, percentual, data ou duração, nem em algarismos nem por extenso (proibido, por exemplo, \"uma\", \"duas\", \"vinte e quatro horas\", \"metade\"). Os números já aparecem nas tabelas do relatório. Descreva de forma qualitativa (\"a maior parte\", \"poucos casos\", \"nenhuma falha\") e chame o período apenas de \"no período\".\n- Destaque o que exige atenção da equipe: casos urgentes ou escalonados, respostas retidas na revisão e falhas do sistema.\n- Não invente fatos que não estejam nos dados e não cite nomes de pessoas."
+            },
+            {
+              "type": "text",
+              "role": "user",
+              "content": "={{ 'INDICADORES DAS ÚLTIMAS 24 HORAS:\\n' + JSON.stringify($json) }}"
+            }
+          ]
+        },
+        "simplify": false,
+        "builtInTools": {},
+        "options": {}
+      }
+    },
+    {
+      "id": "90144aca-0adf-44f7-9784-23b752c914ce",
+      "name": "Montar relatório",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1340,
+        200
+      ],
+      "parameters": {
+        "jsCode": "// Monta o relatório em Markdown. Números: só do nó 'Calcular indicadores'.\nconst k = $('Calcular indicadores').first().json;\nconst r = $('Escrever síntese').first().json;\nconst sintese = (r.output || []).filter(o => o.type === 'message')\n  .flatMap(o => o.content).find(c => c.type === 'output_text')?.text?.trim() || '(síntese indisponível)';\nconst uso = { entrada: r.usage?.input_tokens ?? 0, saida: r.usage?.output_tokens ?? 0 };\n\nconst tabela = (obj, rotulo) => {\n  const e = Object.entries(obj);\n  if (!e.length) return '_Nenhum registro._\\n';\n  return `| ${rotulo} | Quantidade |\\n| --- | ---: |\\n` + e.map(([a, b]) => `| ${a} | ${b} |`).join('\\n') + '\\n';\n};\nconst lista = (arr, cols, cab) => {\n  if (!arr.length) return '_Nenhum registro._\\n';\n  const limpa = (v) => String(v ?? '').replace(/\\|/g, '/').replace(/\\s+/g, ' ');\n  return `| ${cab.join(' | ')} |\\n| ${cab.map(() => '---').join(' | ')} |\\n` +\n    arr.map(x => `| ${cols.map(c => limpa(x[c])).join(' | ')} |`).join('\\n') + '\\n';\n};\nconst fmt = (n) => Number(n).toLocaleString('pt-BR');\n\nconst md = `# Relatório diário — Central de Demandas Ambientais (SEMA-MT)\n\n**Período:** ${k.periodo.inicio} a ${k.periodo.fim} (${k.periodo.fuso})\n**Gerado em:** ${DateTime.now().setZone('America/Cuiaba').toFormat('dd/MM/yyyy HH:mm')} pelo workflow \"Desafio 02 - 6 Relatório diário\"\n\n## Síntese\n\n${sintese}\n\n> Parágrafo escrito pelo modelo a partir dos indicadores abaixo. Todos os números deste relatório foram calculados pelo workflow (nó Code), não pelo modelo.\n\n## Demandas registradas: ${k.total_demandas}\n\n### Por categoria\n${tabela(k.por_categoria, 'Categoria')}\n### Por prioridade\n${tabela(k.por_prioridade, 'Prioridade')}\n### Por situação\n${tabela(k.por_situacao, 'Situação')}\n### Por canal\n${tabela(k.por_canal, 'Canal')}\n## Casos escalonados para atendimento humano: ${k.escalonados.length}\n\n${tabela(k.escalonados_por_regra, 'Decidido por')}\n${lista(k.escalonados, ['protocolo', 'categoria', 'prioridade', 'regra', 'motivo'], ['Protocolo', 'Categoria', 'Prioridade', 'Decidido por', 'Motivo'])}\n## Atendimento humano pedido no assistente: ${k.atendimento_pedido_no_assistente.length}\n\n${lista(k.atendimento_pedido_no_assistente, ['protocolo', 'prioridade', 'motivo'], ['Protocolo', 'Prioridade', 'Motivo'])}\nCasos na fila aguardando atendimento (recepção + assistente): **${k.fila_aguardando}**\n\n## Respostas retidas na revisão: ${k.retidas.length}\n\n${lista(k.retidas, ['protocolo', 'categoria', 'problemas'], ['Protocolo', 'Categoria', 'Problemas apontados'])}\n## Falhas registradas: ${k.falhas.length}\n\n${lista(k.falhas, ['horario', 'workflow', 'no', 'mensagem'], ['Horário', 'Workflow', 'Nó', 'Mensagem'])}\n## Consumo de tokens (recepção de demandas)\n\n| Indicador | Valor |\n| --- | ---: |\n| Tokens de entrada | ${fmt(k.tokens.entrada)} |\n| Tokens de saída | ${fmt(k.tokens.saida)} |\n| Total | ${fmt(k.tokens.total)} |\n| Média por demanda | ${fmt(k.tokens.media_por_demanda)} |\n\nTokens usados para escrever esta síntese: ${fmt(uso.entrada)} de entrada e ${fmt(uso.saida)} de saída.\n`;\nreturn [{ json: { relatorio: md, arquivo: `relatorio-${k.data_relatorio}.md`, tokens_sintese: uso } }];"
+      }
+    },
+    {
+      "id": "1d3c4801-c58b-44df-855d-d84a36d1b74b",
+      "name": "Converter em arquivo .md",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1560,
+        200
+      ],
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "relatorio",
+        "options": {
+          "fileName": "={{ $json.arquivo }}",
+          "encoding": "utf8"
+        }
+      }
+    },
+    {
+      "id": "4350b334-dad6-462b-b386-eb942e26eb4f",
+      "name": "Gravar em relatorios/",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        1780,
+        200
+      ],
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/home/node/.n8n-files/desafio02/relatorios/{{ $('Montar relatório').first().json.arquivo }}",
+        "dataPropertyName": "data",
+        "options": {}
+      }
+    },
+    {
+      "id": "ce82d0e3-9da8-486b-9156-9a987f8dee1c",
+      "name": "Resultado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2000,
+        200
+      ],
+      "parameters": {
+        "jsCode": "const m = $('Montar relatório').first().json;\nconst k = $('Calcular indicadores').first().json;\nreturn [{ json: { situacao: 'RELATORIO GERADO', arquivo: m.arquivo,\n  caminho: '/home/node/.n8n-files/desafio02/relatorios/' + m.arquivo,\n  demandas: k.total_demandas, escalonados: k.escalonados.length, retidas: k.retidas.length,\n  falhas: k.falhas.length, tokens_sintese: m.tokens_sintese } }];"
+      }
+    }
+  ],
+  "connections": {
+    "Todo dia às 18h": {
+      "main": [
+        [
+          {
+            "node": "Buscar demandas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Executar manualmente": {
+      "main": [
+        [
+          {
+            "node": "Buscar demandas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook gerar relatório": {
+      "main": [
+        [
+          {
+            "node": "Buscar demandas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar demandas": {
+      "main": [
+        [
+          {
+            "node": "Buscar escalonamentos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar escalonamentos": {
+      "main": [
+        [
+          {
+            "node": "Buscar falhas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar falhas": {
+      "main": [
+        [
+          {
+            "node": "Calcular indicadores",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calcular indicadores": {
+      "main": [
+        [
+          {
+            "node": "Escrever síntese",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escrever síntese": {
+      "main": [
+        [
+          {
+            "node": "Montar relatório",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar relatório": {
+      "main": [
+        [
+          {
+            "node": "Converter em arquivo .md",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Converter em arquivo .md": {
+      "main": [
+        [
+          {
+            "node": "Gravar em relatorios/",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar em relatorios/": {
+      "main": [
+        [
+          {
+            "node": "Resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "timezone": "America/Cuiaba",
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
