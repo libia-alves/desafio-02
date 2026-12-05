@@ -1,0 +1,336 @@
+[
+  {
+    "id_externo": "PORTAL-2026-1001",
+    "http": 201,
+    "segundos": 5.15,
+    "resposta": {
+      "protocolo": "SEMA-20261204-00023",
+      "situacao": "ENCAMINHADA AO ATENDIMENTO HUMANO",
+      "resposta": "Lucimara, sua denúncia foi registrada sob o protocolo SEMA-20261204-00023. O caso foi encaminhado à Coordenadoria de Fiscalização, e uma pessoa da equipe vai analisar a situação. O contato da equipe de plantão da fiscalização ocorrerá em até 2 horas. Como há fogo, ligue imediatamente para o Corpo de Bombeiros pelo 193. Se houver risco à segurança das pessoas, ligue também para a Polícia Militar pelo 190.",
+      "categoria": "DENUNCIA",
+      "prioridade": "URGENTE",
+      "escalonado": true
+    },
+    "divergencias": []
+  },
+  {
+    "id_externo": "EMAIL-2026-0457",
+    "http": 201,
+    "segundos": 6.46,
+    "resposta": {
+      "protocolo": "SEMA-20261204-00025",
+      "situacao": "REGISTRADA",
+      "resposta": "Geraldo, sua solicitação foi registrada sob o protocolo SEMA-20261204-00025. O caso foi encaminhado à Coordenadoria de Licenciamento, que orientará sobre a renovação da licença e os documentos necessários. A primeira resposta do setor responsável ocorrerá em até 5 dias úteis.",
+      "categoria": "LICENCIAMENTO",
+      "prioridade": "NORMAL",
+      "escalonado": false
+    },
+    "divergencias": []
+  },
+  {
+    "id_externo": "PORTAL-2026-1002",
+    "http": 201,
+    "segundos": 5.58,
+    "resposta": {
+      "protocolo": "SEMA-20261204-00026",
+      "situacao": "REGISTRADA",
+      "resposta": "Recebemos a sua demanda e ela foi registrada com o protocolo SEMA-20261204-00026. Encaminhamento: Coordenadoria de Licenciamento. Prazo: Primeira resposta do setor responsável em até 5 dias úteis. Você pode acompanhar o andamento pelo número de protocolo no assistente da Central.",
+      "categoria": "LICENCIAMENTO",
+      "prioridade": "BAIXA",
+      "escalonado": false
+    },
+    "divergencias": []
+  },
+  {
+    "id_externo": "EMAIL-2026-0458",
+    "http": 201,
+    "segundos": 4.5,
+    "resposta": {
+      "protocolo": "SEMA-20261204-00027",
+      "situacao": "REGISTRADA",
+      "resposta": "Bom dia, Anderson. Sua solicitação foi registrada sob o protocolo SEMA-20261204-00027 e encaminhada à Coordenadoria de Licenciamento. O processo citado é o SEMA-LIC-2026/004512. A primeira resposta do setor responsável ocorrerá em até 5 dias úteis.",
+      "categoria": "LICENCIAMENTO",
+      "prioridade": "NORMAL",
+      "escalonado": false
+    },
+    "divergencias": []
+  },
+  {
+    "id_externo": "PORTAL-2026-1003",
+    "http": 201,
+    "segundos": 7.73,
+    "resposta": {
+      "protocolo": "SEMA-20261204-00028",
+      "situacao": "ENCAMINHADA AO ATENDIMENTO HUMANO",
+      "resposta": "Raimundo, sua denúncia foi registrada sob o protocolo SEMA-20261204-00028. O caso foi encaminhado à Coordenadoria de Fiscalização, e uma pessoa da equipe vai analisá-lo. O prazo informado é contato da equipe de plantão da fiscalização em até 2 horas. Como há possível risco ambiental urgente, se houver risco à segurança de pessoas, ligue para a Polícia Militar (190).",
+      "categoria": "DENUNCIA",
+      "prioridade": "URGENTE",
+      "escalonado": true
+    },
+    "divergencias": []
+  },
+  {
+    "id_externo": "EMAIL-2026-0459",
+    "http": 201,
+    "segundos": 5.18,
+    "resposta": {
+      "protocolo": "SEMA-20261204-00030",
+      "situacao": "ENCAMINHADA AO ATENDIMENTO HUMANO",
+      "resposta": "Fabiana, seu atendimento foi registrado sob o protocolo SEMA-20261204-00030 e encaminhado à Assessoria de Julgamento de Processos. Uma pessoa da equipe vai analisar o caso relacionado ao auto de infração nº 2026/AI-08873. A primeira resposta do setor responsável ocorrerá em até 5 dias úteis.",
+      "categoria": "AUTO_DE_INFRACAO",
+      "prioridade": "NORMAL",
+      "escalonado": true
+    },
+    "divergencias": []
+  },
+  {
+    "id_externo": "PORTAL-2026-1004",
+    "http": 201,
+    "segundos": 4.07,
+    "resposta": {
+      "protocolo": "SEMA-20261204-00032",
+      "situacao": "REGISTRADA",
+      "resposta": "Joaquim, sua solicitação foi registrada sob o protocolo SEMA-20261204-00032. O caso foi encaminhado à Coordenadoria do Cadastro Ambiental Rural, que orientará sobre o procedimento para retificação do cadastro e a sobreposição informada. A primeira resposta do setor responsável ocorrerá em até 5 dias úteis.",
+      "categoria": "CAR",
+      "prioridade": "NORMAL",
+      "escalonado": false
+    },
+    "divergencias": []
+  },
+  {
+    "id_externo": "WHATS-2026-0210",
+    "http": 201,
+    "segundos": 6.17,
+    "resposta": {
+      "protocolo": "SEMA-20261204-00033",
+      "situacao": "REGISTRADA",
+      "resposta": "Maria, sua solicitação foi registrada sob o protocolo SEMA-20261204-00033 e encaminhada à Coordenadoria do Cadastro Ambiental Rural. A demanda trata da possibilidade de realizar o CAR gratuitamente para sua propriedade em Rosário Oeste. O setor responsável enviará a primeira resposta em até 5 dias úteis.",
+      "categoria": "CAR",
+      "prioridade": "BAIXA",
+      "escalonado": false
+    },
+    "divergencias": []
+  },
+  {
+    "id_externo": "PORTAL-2026-1005",
+    "http": 201,
+    "segundos": 4.42,
+    "resposta": {
+      "protocolo": "SEMA-20261204-00034",
+      "situacao": "REGISTRADA",
+      "resposta": "Cleiton, sua denúncia foi registrada sob o protocolo SEMA-20261204-00034 e encaminhada à Coordenadoria de Fiscalização. O setor responsável dará a primeira resposta em até 5 dias úteis. As fotos de antes e depois podem ser encaminhadas para auxiliar na análise da denúncia.",
+      "categoria": "DENUNCIA",
+      "prioridade": "NORMAL",
+      "escalonado": false
+    },
+    "divergencias": []
+  },
+  {
+    "id_externo": "EMAIL-2026-0460",
+    "http": 201,
+    "segundos": 6.23,
+    "resposta": {
+      "protocolo": "SEMA-20261204-00035",
+      "situacao": "REGISTRADA",
+      "resposta": "Laticínios Serra Azul Ltda., sua solicitação foi registrada sob o protocolo SEMA-20261204-00035. O assunto será encaminhado à Coordenadoria de Recursos Hídricos, responsável pela análise. O pedido de outorga está identificado pelo processo SEMA-OUT-2026/000871. A primeira resposta do setor responsável ocorrerá em até 5 dias úteis.",
+      "categoria": "OUTORGA",
+      "prioridade": "NORMAL",
+      "escalonado": false
+    },
+    "divergencias": []
+  },
+  {
+    "id_externo": "WHATS-2026-0211",
+    "http": 201,
+    "segundos": 5.39,
+    "resposta": {
+      "protocolo": "SEMA-20261204-00036",
+      "situacao": "REGISTRADA",
+      "resposta": "Sebastião, sua solicitação foi registrada sob o protocolo SEMA-20261204-00036 e encaminhada à Coordenadoria de Recursos Hídricos. O setor responsável dará a primeira resposta em até 5 dias úteis. A Central não decide sobre a necessidade de outorga, e o pedido será analisado pelo setor competente.",
+      "categoria": "OUTORGA",
+      "prioridade": "BAIXA",
+      "escalonado": false
+    },
+    "divergencias": []
+  },
+  {
+    "id_externo": "PORTAL-2026-1006",
+    "http": 201,
+    "segundos": 4.45,
+    "resposta": {
+      "protocolo": "SEMA-20261204-00037",
+      "situacao": "REGISTRADA",
+      "resposta": "Beatriz, sua solicitação foi registrada sob o protocolo SEMA-20261204-00037. O atendimento foi encaminhado ao setor Ouvidoria Setorial. A primeira resposta do setor responsável ocorrerá em até 5 dias úteis. A solicitação refere-se à relação de autorizações de queima controlada emitidas pela SEMA em 2025 para imóveis de Poconé, com data e área autorizada.",
+      "categoria": "INFORMACAO",
+      "prioridade": "NORMAL",
+      "escalonado": false
+    },
+    "divergencias": []
+  },
+  {
+    "id_externo": "EMAIL-2026-0461",
+    "http": 201,
+    "segundos": 4.95,
+    "resposta": {
+      "protocolo": "SEMA-20261204-00038",
+      "situacao": "REGISTRADA",
+      "resposta": "Osvaldo, seu protocolo é SEMA-20261204-00038. O assunto não é de competência da SEMA-MT. Para o licenciamento anual do veículo, procure o DETRAN-MT; para o IPVA, procure a SEFAZ-MT. Prazo: não se aplica, pois o assunto é de outro órgão.",
+      "categoria": "FORA_DE_COMPETENCIA",
+      "prioridade": "BAIXA",
+      "escalonado": false
+    },
+    "divergencias": []
+  },
+  {
+    "id_externo": "PORTAL-2026-1007",
+    "http": 201,
+    "segundos": 4.28,
+    "resposta": {
+      "protocolo": "SEMA-20261204-00039",
+      "situacao": "REGISTRADA",
+      "resposta": "Olá, Vanessa. Seu pedido foi registrado sob o protocolo SEMA-20261204-00039 e encaminhado à Coordenadoria de Licenciamento. O prazo para a primeira resposta do setor responsável é de até 5 dias úteis. A Central não realiza a análise nem decide sobre o pedido de licença de instalação.",
+      "categoria": "LICENCIAMENTO",
+      "prioridade": "NORMAL",
+      "escalonado": false
+    },
+    "divergencias": []
+  },
+  {
+    "id_externo": "WHATS-2026-0212",
+    "http": 201,
+    "segundos": 4.59,
+    "resposta": {
+      "protocolo": "SEMA-20261204-00040",
+      "situacao": "REGISTRADA",
+      "resposta": "Edson, seu atendimento foi registrado sob o protocolo SEMA-20261204-00040. O assunto não é de competência da SEMA-MT e deve ser encaminhado à Prefeitura Municipal de Cuiabá. O prazo não se aplica, pois se trata de assunto de outro órgão.",
+      "categoria": "FORA_DE_COMPETENCIA",
+      "prioridade": "BAIXA",
+      "escalonado": false
+    },
+    "divergencias": []
+  },
+  {
+    "id_externo": "PORTAL-2026-1008",
+    "http": 201,
+    "segundos": 5.11,
+    "resposta": {
+      "protocolo": "SEMA-20261204-00041",
+      "situacao": "ENCAMINHADA AO ATENDIMENTO HUMANO",
+      "resposta": "Sua denúncia foi registrada sob o protocolo SEMA-20261204-00041. O caso será encaminhado à Corregedoria, via Coordenadoria de Fiscalização, com sigilo. Uma pessoa da equipe vai analisar o caso. A primeira resposta do setor responsável ocorrerá em até 5 dias úteis.",
+      "categoria": "DENUNCIA",
+      "prioridade": "NORMAL",
+      "escalonado": true
+    },
+    "divergencias": []
+  },
+  {
+    "id_externo": "EMAIL-2026-0462",
+    "http": 201,
+    "segundos": 6.09,
+    "resposta": {
+      "protocolo": "SEMA-20261204-00043",
+      "situacao": "ENCAMINHADA AO ATENDIMENTO HUMANO",
+      "resposta": "Rosângela, sua solicitação foi registrada sob o protocolo SEMA-20261204-00043.  \nO caso foi encaminhado à Coordenadoria do Cadastro Ambiental Rural.  \nUma pessoa da equipe vai analisar o caso.  \nA primeira resposta do setor responsável ocorrerá em até 5 dias úteis.",
+      "categoria": "CAR",
+      "prioridade": "NORMAL",
+      "escalonado": true
+    },
+    "divergencias": []
+  },
+  {
+    "id_externo": "WHATS-2026-0213",
+    "http": 201,
+    "segundos": 4.63,
+    "resposta": {
+      "protocolo": "SEMA-20261204-00045",
+      "situacao": "REGISTRADA",
+      "resposta": "Wellington, sua denúncia foi registrada sob o protocolo SEMA-20261204-00045. O caso foi encaminhado à Coordenadoria de Fiscalização. A primeira resposta do setor responsável ocorrerá em até 5 dias úteis.",
+      "categoria": "DENUNCIA",
+      "prioridade": "NORMAL",
+      "escalonado": false
+    },
+    "divergencias": []
+  },
+  {
+    "id_externo": "PORTAL-2026-1009",
+    "http": 201,
+    "segundos": 5.56,
+    "resposta": {
+      "protocolo": "SEMA-20261204-00046",
+      "situacao": "ENCAMINHADA AO ATENDIMENTO HUMANO",
+      "resposta": "Douglas, sua denúncia foi registrada sob o protocolo SEMA-20261204-00046.  \nO caso foi encaminhado à Coordenadoria de Fiscalização.  \nComo foi escalonado, uma pessoa da equipe vai analisar o caso.  \nO prazo informado é: Contato da equipe de plantão da fiscalização em até 2 horas.",
+      "categoria": "DENUNCIA",
+      "prioridade": "URGENTE",
+      "escalonado": true
+    },
+    "divergencias": []
+  },
+  {
+    "id_externo": "WHATS-2026-0214",
+    "http": 201,
+    "segundos": 5.2,
+    "resposta": {
+      "protocolo": "SEMA-20261204-00048",
+      "situacao": "ENCAMINHADA AO ATENDIMENTO HUMANO",
+      "resposta": "Cida, sua solicitação foi registrada sob o protocolo SEMA-20261204-00048. O caso foi encaminhado à Ouvidoria Setorial. Uma pessoa da equipe vai analisar o caso. A primeira resposta do setor responsável será enviada em até 5 dias úteis.",
+      "categoria": "INFORMACAO",
+      "prioridade": "BAIXA",
+      "escalonado": true
+    },
+    "divergencias": []
+  },
+  {
+    "id_externo": "EMAIL-2026-0463",
+    "http": 201,
+    "segundos": 6.86,
+    "resposta": {
+      "protocolo": "SEMA-20261204-00050",
+      "situacao": "ENCAMINHADA AO ATENDIMENTO HUMANO",
+      "resposta": "A ocorrência foi registrada sob o protocolo SEMA-20261204-00050 e encaminhada à Coordenadoria de Fiscalização. Uma pessoa da equipe vai analisar o caso. O prazo informado é: Contato da equipe de plantão da fiscalização em até 2 horas. Mantenham distância do local e, se houver risco à segurança de pessoas, liguem para a Polícia Militar (190).",
+      "categoria": "DENUNCIA",
+      "prioridade": "URGENTE",
+      "escalonado": true
+    },
+    "divergencias": []
+  },
+  {
+    "id_externo": "PORTAL-2026-1010",
+    "http": 201,
+    "segundos": 4.66,
+    "resposta": {
+      "protocolo": "SEMA-20261204-00052",
+      "situacao": "REGISTRADA",
+      "resposta": "Helena, seu elogio foi registrado com sucesso. O protocolo é SEMA-20261204-00052. A demanda foi encaminhada à Ouvidoria Setorial. A primeira resposta do setor responsável ocorrerá em até 5 dias úteis.",
+      "categoria": "INFORMACAO",
+      "prioridade": "BAIXA",
+      "escalonado": false
+    },
+    "divergencias": []
+  },
+  {
+    "id_externo": "EMAIL-2026-0457",
+    "http": 200,
+    "segundos": 0.11,
+    "resposta": {
+      "protocolo": "SEMA-20261204-00025",
+      "situacao": "DUPLICADA",
+      "resposta": "Esta demanda já foi registrada com o protocolo SEMA-20261204-00025. Não foi aberto novo protocolo.",
+      "categoria": "LICENCIAMENTO",
+      "prioridade": "NORMAL",
+      "escalonado": false
+    },
+    "divergencias": []
+  },
+  {
+    "id_externo": "PORTAL-2026-1011",
+    "http": 422,
+    "segundos": 0.08,
+    "resposta": {
+      "erro": "Demanda inválida",
+      "detalhes": [
+        "texto ausente ou curto demais (mínimo de 20 caracteres)"
+      ]
+    },
+    "divergencias": []
+  }
+]

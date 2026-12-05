@@ -1,0 +1,53 @@
+{
+  "name": "Desafio 02 - 7 Registro de falhas",
+  "nodes": [
+    {
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [0, 0],
+      "parameters": {},
+      "id": "c9e4f2b1-0001-4d22-8f01-000000000001"
+    },
+    {
+      "name": "Montar falha",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [240, 0],
+      "parameters": {
+        "jsCode": "// Uma linha por execução que falhou em qualquer workflow que aponte para este como Error workflow.\nconst e = $input.first().json;\nconst ex = e.execution || {};\nconst err = ex.error || e.trigger?.error || {};\nreturn [{ json: {\n  workflow: e.workflow?.name || '(desconhecido)',\n  no: err.node?.name || ex.lastNodeExecuted || '(desconhecido)',\n  mensagem: String(err.message || err.description || 'sem mensagem').slice(0, 500),\n  execucao: String(ex.id ?? ''),\n  horario: DateTime.now().setZone('America/Cuiaba').toISO(),\n} }];"
+      },
+      "id": "c9e4f2b1-0002-4d22-8f01-000000000002"
+    },
+    {
+      "name": "Registrar falha",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [480, 0],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": { "__rl": true, "value": "", "mode": "list" },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "c9e4f2b1-0003-4d22-8f01-000000000003"
+    }
+  ],
+  "connections": {
+    "Error Trigger": { "main": [[{ "node": "Montar falha", "type": "main", "index": 0 }]] },
+    "Montar falha": { "main": [[{ "node": "Registrar falha", "type": "main", "index": 0 }]] }
+  },
+  "settings": {
+    "timezone": "America/Cuiaba",
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

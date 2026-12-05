@@ -1,0 +1,103 @@
+{
+  "name": "Desafio 02 - 2 Escalonamento humano",
+  "nodes": [
+    {
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [0, 0],
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            { "name": "protocolo", "type": "string" },
+            { "name": "origem", "type": "string" },
+            { "name": "prioridade", "type": "string" },
+            { "name": "motivo", "type": "string" },
+            { "name": "resumo", "type": "string" },
+            { "name": "contato", "type": "string" },
+            { "name": "sessao", "type": "string" }
+          ]
+        }
+      },
+      "id": "a1f0c2d4-0001-4b2a-9d01-000000000001"
+    },
+    {
+      "name": "Montar caso",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [240, 0],
+      "parameters": {
+        "jsCode": "// Regras fixas do escalonamento: protocolo, origem, prioridade e prazo.\n// Quando a chamada vem do assistente, não há protocolo prévio: gera um aqui,\n// no mesmo formato da recepção (SEMA-AAAAMMDD-NNNNN, número = id da execução).\nconst e = $input.first().json;\nconst agora = DateTime.now().setZone('America/Cuiaba');\nconst protocolo = (e.protocolo || '').trim()\n  || `SEMA-${agora.toFormat('yyyyLLdd')}-${String($execution.id).padStart(5, '0')}`;\nconst prioridade = ['URGENTE', 'NORMAL', 'BAIXA'].includes((e.prioridade || '').toUpperCase())\n  ? e.prioridade.toUpperCase() : 'NORMAL';\nconst prazo = prioridade === 'URGENTE'\n  ? 'Contato da equipe de plantão da fiscalização em até 2 horas'\n  : 'Primeira resposta do setor responsável em até 5 dias úteis';\nreturn [{ json: {\n  protocolo,\n  origem: (e.origem || 'ASSISTENTE').toUpperCase(),\n  prioridade,\n  motivo: e.motivo || '',\n  resumo: e.resumo || '',\n  contato: e.contato || '',\n  sessao: e.sessao || '',\n  situacao: 'AGUARDANDO ATENDIMENTO',\n  prazo,\n  registrado_em: agora.toISO(),\n} }];"
+      },
+      "id": "a1f0c2d4-0002-4b2a-9d01-000000000002"
+    },
+    {
+      "name": "Registrar na fila",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [480, 0],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": { "__rl": true, "value": "", "mode": "list" },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "a1f0c2d4-0003-4b2a-9d01-000000000003"
+    },
+    {
+      "name": "Avisar equipe (Gmail)",
+      "disabled": true,
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [720, 0],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "teste@example.org",
+        "subject": "=[Central SEMA] {{ $json.prioridade }} {{ $json.protocolo }}",
+        "emailType": "text",
+        "message": "=Novo caso na fila de atendimento humano.\nProtocolo: {{ $json.protocolo }}\nPrioridade: {{ $json.prioridade }}\nPrazo: {{ $json.prazo }}\nConsulte a Data table escalonamentos.",
+        "options": { "appendAttribution": false }
+      },
+      "id": "a1f0c2d4-0004-4b2a-9d01-000000000004",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "name": "Devolver protocolo e prazo",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [960, 0],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "p1", "name": "protocolo", "value": "={{ $('Registrar na fila').first().json.protocolo }}", "type": "string" },
+            { "id": "p2", "name": "situacao", "value": "={{ $('Registrar na fila').first().json.situacao }}", "type": "string" },
+            { "id": "p3", "name": "prazo", "value": "={{ $('Registrar na fila').first().json.prazo }}", "type": "string" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1f0c2d4-0005-4b2a-9d01-000000000005"
+    }
+  ],
+  "connections": {
+    "When Executed by Another Workflow": { "main": [[{ "node": "Montar caso", "type": "main", "index": 0 }]] },
+    "Montar caso": { "main": [[{ "node": "Registrar na fila", "type": "main", "index": 0 }]] },
+    "Registrar na fila": { "main": [[{ "node": "Avisar equipe (Gmail)", "type": "main", "index": 0 }]] },
+    "Avisar equipe (Gmail)": { "main": [[{ "node": "Devolver protocolo e prazo", "type": "main", "index": 0 }]] }
+  },
+  "settings": {
+    "timezone": "America/Cuiaba",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {}
+}
